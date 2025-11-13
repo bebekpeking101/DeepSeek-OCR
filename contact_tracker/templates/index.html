@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelacak Kontak - Google Maps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            height: calc(100vh - 200px);
+            min-height: 600px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            overflow-y: auto;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .add-contact-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .contacts-list {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .contacts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .contacts-header h3 {
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .contact-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .contact-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .contact-item:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .contact-item.active {
+            background: #e7e9ff;
+            border-color: #667eea;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .contact-phone {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .contact-address {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .map-container {
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-instructions {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-size: 0.9rem;
+            color: #555;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            #map {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📍 Pelacak Kontak</h1>
+            <p>Simpan dan lacak lokasi kontak Anda di peta</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="add-contact-form">
+                    <div class="form-title">➕ Tambah Kontak Baru</div>
+                    <div id="alert-container"></div>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Nama *</label>
+                            <input type="text" id="name" name="name" required placeholder="Masukkan nama">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Nomor Telepon *</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="08xx-xxxx-xxxx">
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Alamat</label>
+                            <input type="text" id="address" name="address" placeholder="Cari alamat atau klik peta">
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Catatan</label>
+                            <textarea id="notes" name="notes" placeholder="Catatan tambahan..."></textarea>
+                        </div>
+                        <input type="hidden" id="latitude" name="latitude">
+                        <input type="hidden" id="longitude" name="longitude">
+                        <button type="submit" class="btn">Simpan Kontak</button>
+                    </form>
+                </div>
+
+                <div class="contacts-list">
+                    <div class="contacts-header">
+                        <h3>Daftar Kontak</h3>
+                        <span class="contact-count" id="contactCount">0</span>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="🔍 Cari kontak...">
+                    </div>
+                    <div id="contactsList"></div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="map-instructions">
+                    💡 Klik pada peta untuk memilih lokasi kontak
+                </div>
+                <div id="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let markers = [];
+        let selectedMarker = null;
+        let contacts = [];
+
+        // Initialize map
+        function initMap() {
+            // Default location (Jakarta, Indonesia)
+            const defaultLocation = { lat: -6.2088, lng: 106.8456 };
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: defaultLocation,
+                zoom: 12,
+                styles: [
+                    {
+                        featureType: 'poi',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    }
+                ]
+            });
+
+            // Add click listener to map
+            map.addListener('click', (event) => {
+                const lat = event.latLng.lat();
+                const lng = event.latLng.lng();
+                
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lng;
+
+                // Reverse geocode to get address
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ location: event.latLng }, (results, status) => {
+                    if (status === 'OK' && results[0]) {
+                        document.getElementById('address').value = results[0].formatted_address;
+                    }
+                });
+
+                // Place temporary marker
+                if (selectedMarker) {
+                    selectedMarker.setMap(null);
+                }
+                selectedMarker = new google.maps.Marker({
+                    position: event.latLng,
+                    map: map,
+                    icon: {
+                        url: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
+                    }
+                });
+            });
+
+            // Try to get user's location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    map.setCenter(userLocation);
+                });
+            }
+
+            loadContacts();
+        }
+
+        // Load contacts from API
+        async function loadContacts() {
+            try {
+                const response = await fetch('/api/contacts');
+                contacts = await response.json();
+                displayContacts(contacts);
+                displayMarkersOnMap(contacts);
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+                showAlert('Gagal memuat kontak', 'error');
+            }
+        }
+
+        // Display contacts in sidebar
+        function displayContacts(contactsToDisplay) {
+            const contactsList = document.getElementById('contactsList');
+            const contactCount = document.getElementById('contactCount');
+            
+            contactCount.textContent = contactsToDisplay.length;
+
+            if (contactsToDisplay.length === 0) {
+                contactsList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <p>Belum ada kontak tersimpan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            contactsList.innerHTML = contactsToDisplay.map(contact => `
+                <div class="contact-item" data-id="${contact.id}">
+                    <div class="contact-name">${contact.name}</div>
+                    <div class="contact-phone">📞 ${contact.phone}</div>
+                    ${contact.address ? `<div class="contact-address">📍 ${contact.address}</div>` : ''}
+                    ${contact.notes ? `<div class="contact-address">📝 ${contact.notes}</div>` : ''}
+                    <div class="contact-actions">
+                        <button class="btn-small btn-view" onclick="viewOnMap(${contact.id})">Lihat di Peta</button>
+                        <button class="btn-small btn-delete" onclick="deleteContact(${contact.id})">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display markers on map
+        function displayMarkersOnMap(contacts) {
+            // Clear existing markers
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+
+            contacts.forEach(contact => {
+                const marker = new google.maps.Marker({
+                    position: { lat: contact.latitude, lng: contact.longitude },
+                    map: map,
+                    title: contact.name,
+                    icon: {
+                        url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                    }
+                });
+
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="padding: 10px;">
+                            <h3 style="margin: 0 0 10px 0; color: #333;">${contact.name}</h3>
+                            <p style="margin: 5px 0;"><strong>📞 Telepon:</strong> ${contact.phone}</p>
+                            ${contact.address ? `<p style="margin: 5px 0;"><strong>📍 Alamat:</strong> ${contact.address}</p>` : ''}
+                            ${contact.notes ? `<p style="margin: 5px 0;"><strong>📝 Catatan:</strong> ${contact.notes}</p>` : ''}
+                        </div>
+                    `
+                });
+
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                    highlightContact(contact.id);
+                });
+
+                markers.push({ marker, contact, infoWindow });
+            });
+        }
+
+        // View contact on map
+        function viewOnMap(contactId) {
+            const markerData = markers.find(m => m.contact.id === contactId);
+            if (markerData) {
+                map.setCenter(markerData.marker.getPosition());
+                map.setZoom(16);
+                markerData.infoWindow.open(map, markerData.marker);
+                highlightContact(contactId);
+            }
+        }
+
+        // Highlight contact in list
+        function highlightContact(contactId) {
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const contactItem = document.querySelector(`[data-id="${contactId}"]`);
+            if (contactItem) {
+                contactItem.classList.add('active');
+                contactItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Delete contact
+        async function deleteContact(contactId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus kontak ini?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/contacts/${contactId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('Kontak berhasil dihapus', 'success');
+                    loadContacts();
+                } else {
+                    showAlert('Gagal menghapus kontak', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting contact:', error);
+                showAlert('Gagal menghapus kontak', 'error');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                notes: document.getElementById('notes').value,
+                latitude: parseFloat(document.getElementById('latitude').value),
+                longitude: parseFloat(document.getElementById('longitude').value)
+            };
+
+            if (!formData.latitude || !formData.longitude) {
+                showAlert('Silakan pilih lokasi di peta terlebih dahulu', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/contacts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    showAlert('Kontak berhasil ditambahkan!', 'success');
+                    document.getElementById('contactForm').reset();
+                    if (selectedMarker) {
+                        selectedMarker.setMap(null);
+                        selectedMarker = null;
+                    }
+                    loadContacts();
+                } else {
+                    showAlert('Gagal menambahkan kontak', 'error');
+                }
+            } catch (error) {
+                console.error('Error adding contact:', error);
+                showAlert('Gagal menambahkan kontak', 'error');
+            }
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredContacts = contacts.filter(contact => 
+                contact.name.toLowerCase().includes(searchTerm) ||
+                contact.phone.includes(searchTerm) ||
+                (contact.address && contact.address.toLowerCase().includes(searchTerm))
+            );
+            displayContacts(filteredContacts);
+        });
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            alertContainer.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 3000);
+        }
+
+        // Address search with autocomplete
+        document.getElementById('address').addEventListener('focus', function() {
+            const autocomplete = new google.maps.places.Autocomplete(this);
+            autocomplete.addListener('place_changed', function() {
+                const place = autocomplete.getPlace();
+                if (place.geometry) {
+                    const lat = place.geometry.location.lat();
+                    const lng = place.geometry.location.lng();
+                    
+                    document.getElementById('latitude').value = lat;
+                    document.getElementById('longitude').value = lng;
+                    
+                    map.setCenter({ lat, lng });
+                    map.setZoom(16);
+                    
+                    if (selectedMarker) {
+                        selectedMarker.setMap(null);
+                    }
+                    selectedMarker = new google.maps.Marker({
+                        position: { lat, lng },
+                        map: map,
+                        icon: {
+                            url: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    
+    <!-- Google Maps API - Replace YOUR_API_KEY with actual API key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initMap" async defer></script>
+</body>
+</html>
